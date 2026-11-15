@@ -42,6 +42,7 @@ button { cursor: pointer; }
 .ust { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--zemin); border-bottom: 1px solid var(--cizgi); }
 .ust .sar { padding-block: 12px 0; display: grid; gap: 10px; }
 .marka { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.marka picture { flex: none; display: block; line-height: 0; }
 .marka img { width: 38px; height: 38px; flex: none; }
 .marka h1 { font-family: var(--f-baslik); font-weight: 600; font-size: 22px; line-height: 1.1; margin: 0; letter-spacing: -.01em; }
 .marka p { margin: 0; font-size: 12.5px; color: var(--soluk); }

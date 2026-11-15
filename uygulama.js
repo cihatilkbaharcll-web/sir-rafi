@@ -143,18 +143,16 @@ const sirala = (a, b) => a.kod.localeCompare(b.kod, "tr", { numeric: true });
 function render() {
   const say = { var: 0, az: 0, yok: 0 };
   S.sirlar.forEach(s => say[s.d]++);
-  const bagDurum = S.mod === "demo" ? ["demo", "demo modu"] : S.hata ? ["hata", "bağlantı yok"] : S.sonGuncelleme ? ["canli", "canlı"] : ["", "bağlanıyor"];
+  const bagDurum = S.mod === "demo" ? null : S.hata ? ["hata", "bağlantı yok"] : S.sonGuncelleme ? ["canli", "canlı"] : ["", "bağlanıyor"];
   $("ozet").innerHTML = `<button data-ac="git" data-s="dusuk"><span class="nokta var"></span><b>${say.var}</b> var</button>` +
     `<button data-ac="git" data-s="eksik"><span class="nokta az"></span><b>${say.az}</b> az kaldı</button>` +
     `<button data-ac="git" data-s="eksik"><span class="nokta yok"></span><b>${say.yok}</b> bitti</button>` +
-    `<span class="bag" data-s="${bagDurum[0]}"><i></i>${bagDurum[1]}</span>`;
+    (bagDurum ? `<span class="bag" data-s="${bagDurum[0]}"><i></i>${bagDurum[1]}</span>` : "");
   const adet = id => id === "eksik" ? say.az + say.yok : id === "tablo" ? S.sirlar.length : id === "kombi" ? S.kombiler.length
     : S.sirlar.filter(s => SEKMELER.find(t => t.id === id).gruplar.some(g => g[0] === s.grup)).length;
   $("raylar").innerHTML = SEKMELER.map(t => `<a href="#${t.id}" ${t.id === S.sekme ? 'aria-current="page"' : ""} class="${t.id === "eksik" && say.az + say.yok ? "uyari" : ""}">${t.ad}<span>${adet(t.id)}</span></a>`).join("");
 
-  $("serit").innerHTML = S.mod === "demo"
-    ? `<p class="serit">Demo modu: işaretler yalnızca bu cihazda saklanır. Ortak kullanım için Google Sheets bağlantısını kur (README.md).</p>`
-    : S.hata ? `<p class="serit hata">${esc(S.hata)}</p>` : "";
+  $("serit").innerHTML = S.hata ? `<p class="serit hata">${esc(S.hata)}</p>` : "";
   $("arac").hidden = !S.ara && (S.sekme === "eksik" || S.sekme === "tablo");
   $("suzgec").hidden = S.sekme === "kombi";
   $("ekleDugme").lastChild.textContent = S.sekme === "kombi" ? "Kombinasyon ekle" : "Sır ekle";
