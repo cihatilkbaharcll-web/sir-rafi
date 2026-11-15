@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rutubet Sır Rafı</title>
+<meta name="description" content="Rutubet Stüdyo'nun sır ve boya rafı: kartele görselleri, stok durumu ve sipariş listesi.">
+<meta name="theme-color" content="#EBE7DD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1713" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/muhur.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/ikon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header class="ust">
+  <div class="sar">
+    <div class="marka">
+      <img src="img/muhur.svg" alt="">
+      <div><h1>Sır Rafı</h1><p>Rutubet Stüdyo · sırlar ve boyalar</p></div>
+      <div class="sag">
+        <a class="ikon" id="tabloLink" href="#" target="_blank" rel="noopener" title="Google Sheets tablosunu aç" aria-label="Google Sheets tablosunu aç" hidden>
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></a>
+        <button class="ikon" id="ayarDugme" title="Ayarlar" aria-label="Ayarlar">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+      </div>
+    </div>
+    <div class="ozet" id="ozet"></div>
+    <nav class="raylar" id="raylar" aria-label="Bölümler"></nav>
+  </div>
+</header>
+
+<main class="sar">
+  <div id="serit"></div>
+  <div class="arac" id="arac">
+    <label class="ara"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="ara" type="search" placeholder="Sır adı ya da kod ara" autocomplete="off"></label>
+    <div class="suzgec" id="suzgec" role="group" aria-label="Duruma göre süz">
+      <button data-f="hepsi" aria-pressed="true">Hepsi</button><button data-f="var" aria-pressed="false">Var</button><button data-f="az" aria-pressed="false">Az</button><button data-f="yok" aria-pressed="false">Bitti</button>
+    </div>
+  </div>
+  <div id="icerik"><p class="bos">Sırlar yükleniyor…</p></div>
+</main>
+
+<button class="yuzen" id="ekleDugme"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Sır ekle</button>
+
+<dialog id="detay"><div class="detay-ic" id="detayIc"></div></dialog>
+
+<dialog id="ekle">
+  <form class="form" id="ekleForm" novalidate>
+    <h2>Yeni sır ekle</h2>
+    <div class="yan">
+      <label class="alan">Kod<input id="eKod" required placeholder="ör. S 2003" autocomplete="off" autocapitalize="characters"></label>
+      <button type="button" class="dugme" id="eBul">Seramiksir'den doldur</button>
+    </div>
+    <p class="ipucu" id="eBulNot">Kodu yazıp doldur'a basarsan ad, grup, pişirim ve görsel seramiksir.com'dan gelir.</p>
+    <label class="alan">Ad<input id="eAd" required placeholder="ör. Nova" autocomplete="off"></label>
+    <div class="iki">
+      <label class="alan">Grup<select id="eGrup">
+        <option value="artistik">Artistik</option>
+        <option value="mat">Mat</option>
+        <option value="baz">Şeffaf baz</option>
+        <option value="yuksek">Yüksek derece</option>
+        <option value="boya">Pigment boya</option></select></label>
+      <label class="alan">Pişirim °C<input id="eSic" placeholder="1020–1040" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <label class="alan">Ürün bağlantısı<input id="eUrl" type="url" placeholder="https://seramiksir.com/..." autocomplete="off"></label>
+    <label class="alan">Fotoğraf (isteğe bağlı)<input id="eFoto" type="file" accept="image/*"></label>
+    <div class="onizleme" id="eOnizleme" hidden><img id="eOnizlemeImg" alt=""><span class="ipucu" id="eGorselNot"></span></div>
+    <p class="ipucu hata" id="eHata" hidden></p>
+    <div class="alt-dugmeler">
+      <button type="button" class="dugme" data-ac="kapat">Vazgeç</button>
+      <button type="submit" class="dugme ana" id="eGonder">Rafa ekle</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="kombi">
+  <form class="form" id="kombiForm" novalidate>
+    <h2>Kombinasyon ekle</h2>
+    <p class="ipucu">Sırları sürdüğün sırayla seç: önce en alttaki.</p>
+    <label class="alan">Alt sır<select id="kAlt" required></select></label>
+    <label class="alan">Orta kat (isteğe bağlı)<select id="kOrta"></select></label>
+    <label class="alan">Üst sır<select id="kUst" required></select></label>
+    <p class="ipucu hata" id="kUyari" hidden>Düşük ve yüksek derece sırı birlikte seçtin; pişirim sıcaklığını kontrol et.</p>
+    <div class="iki">
+      <label class="alan">Pişirim<input id="kPis" placeholder="ör. 1040 °C" autocomplete="off"></label>
+      <label class="alan">Uygulama<input id="kUyg" placeholder="ör. alt 2 kat, üst 1 kat" autocomplete="off"></label>
+    </div>
+    <label class="alan">Not<input id="kNot" placeholder="Nasıl çıktı, neye dikkat etmeli" autocomplete="off"></label>
+    <label class="alan">Pişmiş parçanın fotoğrafı<input id="kFoto" type="file" accept="image/*"></label>
+    <div class="onizleme" id="kOnizleme" hidden><img id="kOnizlemeImg" alt=""><span class="ipucu">Bu fotoğraf kartta görünecek.</span></div>
+    <p class="ipucu hata" id="kHata" hidden></p>
+    <div class="alt-dugmeler">
+      <button type="button" class="dugme" data-ac="kapat">Vazgeç</button>
+      <button type="submit" class="dugme ana" id="kGonder">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ayar">
+  <form class="form" id="ayarForm">
+    <h2>Ayarlar</h2>
+    <label class="alan">Adın<input id="aAd" placeholder="Değişikliklerde görünür" autocomplete="given-name"></label>
+    <label class="alan">Atölye PIN'i<input id="aPin" inputmode="numeric" autocomplete="off" placeholder="Değişiklik yapmak için"></label>
+    <p class="ipucu">İkisi de yalnızca bu telefonda saklanır. PIN'i atölyede tabloyu kuran kişi belirler.</p>
+    <div class="alt-dugmeler">
+      <button type="button" class="dugme" data-ac="kapat">Vazgeç</button>
+      <button type="submit" class="dugme ana">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="tost" id="tost" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="ayarlar.js"></script>
+<script src="katalog.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
