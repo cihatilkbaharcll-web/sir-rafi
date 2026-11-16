@@ -5,7 +5,7 @@
  *
  * "Sırlar" sayfası tablonun kendisidir: elle de düzenlenebilir (durum hücresinde Var / Az kaldı / Bitti).
  * "Geçmiş" sayfası her değişikliği tarih ve kişiyle tutar.
- * "Kombinasyonlar" sayfası atölyede denenen sır kombinasyonlarını (alttan üste sır kodları, pişirim, fotoğraf) tutar.
+ * "Kombinasyonlar" sayfası atölyede denenen sır kombinasyonlarını (kat kat sır kodları, çamur, pişirim, fotoğraf) tutar.
  * Değişiklikler için betik özelliklerine PIN eklenirse site her yazmada bu kodu ister.
  */
 
@@ -16,7 +16,7 @@ const GECMIS_BASLIK = ['tarih', 'id', 'kod', 'ad', 'durum', 'kim'];
 const DURUMLAR = ['Var', 'Az kaldı', 'Bitti'];
 const GRUPLAR = ['baz', 'artistik', 'mat', 'yuksek', 'boya'];
 const KOMBI = 'Kombinasyonlar';
-const KOMBI_BASLIK = ['id', 'sirlar', 'pisirim', 'uygulama', 'not', 'foto', 'kim', 'tarih'];
+const KOMBI_BASLIK = ['id', 'sirlar', 'pisirim', 'uygulama', 'not', 'foto', 'kim', 'tarih', 'camur'];
 
 // İlk kurulumda tabloya yazılan liste (katalog.js ile aynı).
 const BASLANGIC = [
@@ -210,7 +210,7 @@ function sirSil(id, kim) {
   gecmisEkle([new Date(), id, kod, ad, 'Listeden kaldırıldı', kim]);
 }
 
-/** Kombinasyonlar sayfası yoksa oluşturur (kurulumdan önce ya da sonra güvenle çağrılır). */
+/** Kombinasyonlar sayfası yoksa oluşturur; varsa eksik sütunları (ör. sonradan gelen "camur") sona ekler. */
 function kombiSayfa() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let k = ss.getSheetByName(KOMBI);
@@ -219,7 +219,11 @@ function kombiSayfa() {
     k.getRange(1, 1, 1, KOMBI_BASLIK.length).setValues([KOMBI_BASLIK]).setFontWeight('bold');
     k.setFrozenRows(1);
     k.getRange(2, 8, k.getMaxRows() - 1, 1).setNumberFormat('dd.MM.yyyy HH:mm');
+    return k;
   }
+  const mevcut = k.getRange(1, 1, 1, Math.max(k.getLastColumn(), 1)).getValues()[0].map(String);
+  const eksik = KOMBI_BASLIK.filter(b => mevcut.indexOf(b) < 0);
+  if (eksik.length) k.getRange(1, mevcut.filter(Boolean).length + 1, 1, eksik.length).setValues([eksik]).setFontWeight('bold');
   return k;
 }
 
@@ -229,17 +233,22 @@ function kombileriOku() {
   return v.filter(r => r[0] !== '').map(r => Object.fromEntries(b.map((k, i) => [k, metin(r[i])]))).reverse();
 }
 
-/** k.sirlar: alttan üste 2-3 sır id'si. Sırlar sayfasında olmayan id kabul edilmez. */
+/** k.sirlar: 1., 2., 3. kat sır id'leri (sürülme sırasıyla; aynı sır birden çok kat olabilir, en az 1 kat).
+ *  Sırlar sayfasında olmayan id kabul edilmez. k.camur: kullanılan çamur. */
 function kombiEkle(k, foto, kim) {
   const sh = sayfa();
   const sirlar = (Array.isArray(k.sirlar) ? k.sirlar : []).map(String).filter(Boolean).slice(0, 3);
-  if (sirlar.length < 2) throw hata('eksik');
+  if (sirlar.length < 1) throw hata('eksik');
   sirlar.forEach(id => { if (satirBul(sh, id) < 0) throw hata('yok'); });
   const id = 'k' + Date.now().toString(36);
   const fotoUrl = foto && foto.veri ? fotoKaydet(foto, id) : '';
   const simdi = new Date();
   const temiz = (v, n) => String(v || '').trim().slice(0, n);
-  kombiSayfa().appendRow([id, sirlar.join('+'), temiz(k.pisirim, 40), temiz(k.uygulama, 120), temiz(k.not, 300), fotoUrl, kim, simdi]);
+  const deger = { id, sirlar: sirlar.join('+'), pisirim: temiz(k.pisirim, 40), uygulama: temiz(k.uygulama, 120), not: temiz(k.not, 300),
+    foto: fotoUrl, kim, tarih: simdi, camur: temiz(k.camur, 40) };
+  const ks = kombiSayfa();
+  const baslik = ks.getRange(1, 1, 1, ks.getLastColumn()).getValues()[0].map(String);
+  ks.appendRow(baslik.map(b => (b in deger ? deger[b] : '')));
   const adlar = sirlar.map(s => sh.getRange(satirBul(sh, s), 2).getValue()).join(' + ');
   gecmisEkle([simdi, id, adlar, '', 'Kombinasyon eklendi', kim]);
 }

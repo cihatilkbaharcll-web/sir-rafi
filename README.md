@@ -54,7 +54,7 @@ GitHub Desktop yerine tarayıcıdan da olur: **+ → New repository** (`sir-rafi
 
 - **Düşük derece / Yüksek derece / Boyalar:** kartele görselleri. Karttaki **Var / Az / Bitti** ile stok işaretlenir. Görsele dokununca ayrıntı, geçmiş ve ürün sayfası açılır.
 - **Sır ekle** (sağ alt): kodu yazıp **Seramiksir'den doldur**'a basınca ad, grup, pişirim ve görsel gelir. İstersen kendi fotoğrafını çek; Drive'daki "Rutubet Sır Rafı görselleri" klasörüne kaydedilir.
-- **Kombinasyonlar:** atölyede denenen sır kombinasyonları. **Kombinasyon ekle** ile sırları alttan üste seç (2 ya da 3 kat), pişirim ve uygulamayı yaz, pişmiş parçanın fotoğrafını çek. Düşük ve yüksek derece sırı karıştırırsan site uyarır. Aynı sekmede seramiksir.com'un uygulama fotoğrafları (bardak, kase, 1 kat / 3 kat test konileri) da var. Bir sırın ayrıntısında o sırla yapılmış denemeler listelenir.
+- **Kombinasyonlar:** atölyede denenen sır kombinasyonları. **Kombinasyon ekle** ile pişmiş parçanın fotoğrafını çek, sırları sürdüğün sırayla 1., 2. ve 3. kat olarak seç (yalnızca 1. kat zorunlu; aynı sır birden çok kat olabilir), kullanılan çamuru (beyaz, kırmızı, şamotlu, siyah ya da başka) ve pişirimi yaz. Düşük ve yüksek derece sırı karıştırırsan site uyarır. Aynı sekmede seramiksir.com'un uygulama fotoğrafları (bardak, kase, 1 kat / 3 kat test konileri) da var. Bir sırın ayrıntısında o sırla yapılmış denemeler listelenir.
 - **Eksikler:** azalan ve biten sırlar; **Sipariş listesini kopyala** WhatsApp'a yapıştırılacak metni hazırlar.
 - **Tablo:** tüm liste; **Excel indir** iki sayfalı bir .xlsx verir (Stok, Geçmiş).
 - Bir sır yanlış eklendiyse ayrıntı penceresindeki **Listeden kaldır** ile çıkarılır; geçmişte kaydı kalır.

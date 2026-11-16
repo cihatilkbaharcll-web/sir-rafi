@@ -43,7 +43,8 @@ function satirdan(r) {
 function gecmistan(g) { return { at: g.tarih, id: g.id, kod: g.kod, ad: g.ad, durum: g.durum, kim: g.kim }; }
 function kombidan(k) {
   return { id: String(k.id), sirlar: String(k.sirlar || "").split("+").filter(Boolean), pisirim: String(k.pisirim || ""),
-    uygulama: String(k.uygulama || ""), not: String(k.not || ""), foto: String(k.foto || ""), kim: String(k.kim || ""), at: k.tarih || "" };
+    uygulama: String(k.uygulama || ""), not: String(k.not || ""), foto: String(k.foto || ""), kim: String(k.kim || ""), at: k.tarih || "",
+    camur: String(k.camur || "") };
 }
 const veriden = j => ({ sirlar: (j.sirlar || []).map(satirdan), gecmis: (j.gecmis || []).map(gecmistan), kombiler: (j.kombiler || []).map(kombidan) });
 
@@ -102,7 +103,7 @@ const DemoDepo = {
   kombiEkle(k, foto) {
     const at = new Date().toISOString(), id = "k" + Date.now().toString(36);
     return this.kaydet(v => {
-      v.kombiler.unshift({ id, sirlar: k.sirlar, pisirim: k.pisirim, uygulama: k.uygulama, not: k.not, foto: foto ? "data:image/jpeg;base64," + foto.veri : "", kim: S.ayar.ad, at });
+      v.kombiler.unshift({ id, sirlar: k.sirlar, pisirim: k.pisirim, uygulama: k.uygulama, not: k.not, camur: k.camur, foto: foto ? "data:image/jpeg;base64," + foto.veri : "", kim: S.ayar.ad, at });
       v.gecmis.unshift({ at, id, kod: k.sirlar.map(x => (bul(x) || {}).kod || x).join(" + "), ad: "", durum: "Kombinasyon eklendi", kim: S.ayar.ad });
     });
   },
@@ -181,18 +182,22 @@ function render() {
 
 // ---------- kombinasyonlar
 const kucukGorsel = s => s && s.gorsel ? `<img src="${esc(s.gorsel)}" alt="" loading="lazy">` : `<span class="harf">${esc(s ? (s.ad || s.kod).slice(0, 1) : "?")}</span>`;
-function kombiBaslik(k) { return k.sirlar.map(id => { const s = bul(id); return s ? s.ad : id; }).join(" + "); }
+function kombiBaslik(k) {
+  const parca = [];
+  k.sirlar.forEach(id => { const son = parca[parca.length - 1]; if (son && son.id === id) son.n++; else parca.push({ id, n: 1 }); });
+  return parca.map(({ id, n }) => { const s = bul(id); return (s ? s.ad : id) + (n > 1 ? " ×" + n : ""); }).join(" + ");
+}
 function kombiKart(k) {
-  const sirlar = k.sirlar.map(bul);
+  const sirlar = k.sirlar.map(bul), tekil = [...new Set(k.sirlar)].map(bul);
   const ust = k.foto ? `<img src="${esc(k.foto)}" alt="${esc(kombiBaslik(k))} denemesi" loading="lazy">`
-    : `<div class="kolaj" style="--n:${sirlar.length}">${sirlar.map(kucukGorsel).join("")}</div>`;
-  const katlar = sirlar.map((s, i) => `<li><span class="kat">${i === 0 ? "alt" : i === sirlar.length - 1 ? "üst" : "orta"}</span>
+    : `<div class="kolaj" style="--n:${tekil.length}">${tekil.map(kucukGorsel).join("")}</div>`;
+  const katlar = sirlar.map((s, i) => `<li><span class="kat">${i + 1}. kat</span>
       <button class="mini" data-ac="detay" data-id="${esc(k.sirlar[i])}" aria-label="${esc(s ? s.kod + " " + s.ad : k.sirlar[i])} ayrıntıları">${kucukGorsel(s)}</button>
       <span><span class="kod">${esc(s ? s.kod : k.sirlar[i])}</span> ${esc(s ? s.ad : "listede yok")}</span></li>`).join("");
   return `<article class="kart kombi">
     <div class="kombi-gorsel">${ust}</div>
     <div class="bilgi"><h3 class="ad">${esc(kombiBaslik(k))}</h3>
-      <span class="ek">${[k.pisirim, k.uygulama].filter(Boolean).map(esc).join(" · ")}</span></div>
+      <span class="ek">${[k.camur && k.camur + " çamur", k.pisirim, k.uygulama].filter(Boolean).map(esc).join(" · ")}</span></div>
     <ol class="katlar">${katlar}</ol>
     ${k.not ? `<p class="kombi-not">${esc(k.not)}</p>` : ""}
     <div class="kombi-alt"><span>${esc([k.kim, zaman(k.at)].filter(Boolean).join(" · "))}</span>
@@ -201,14 +206,14 @@ function kombiKart(k) {
 function kombiler() {
   const q = S.ara.trim().toLocaleLowerCase("tr").replace(/\s+/g, "");
   const esle = id => { const s = bul(id); return !q || (s && (s.ad + s.kod).toLocaleLowerCase("tr").replace(/\s+/g, "").includes(q)); };
-  const ks = S.kombiler.filter(k => !q || k.sirlar.some(esle));
+  const ks = S.kombiler.filter(k => !q || k.sirlar.some(esle) || k.camur.toLocaleLowerCase("tr").replace(/\s+/g, "").includes(q));
   const ornek = Object.entries(window.ORNEKLER || {}).filter(([id]) => bul(id) && esle(id))
     .sort((a, b) => sirala(bul(a[0]), bul(b[0])))
     .flatMap(([id, ls]) => ls.map(src => ({ id, src })));
   const deneme = ks.length ? `<div class="izgara genis">${ks.map(kombiKart).join("")}</div>`
     : `<div class="bos-kutu"><p>${q ? "Bu sırla kaydedilmiş bir deneme yok." : "Henüz kombinasyon eklenmedi. Pişen bir denemenin fotoğrafını çekip hangi sırların alttan üste sürüldüğünü kaydet; zamanla burası atölyenin test kartelesi olur."}</p>
        <div class="siparis"><button class="dugme ana" data-ac="kombi-ac">Kombinasyon ekle</button></div></div>`;
-  return `<section class="bolum"><header><h2>Atölye denemeleri</h2><p>Alttan üste sürülen sırlar ve pişmiş sonuç</p></header>
+  return `<section class="bolum"><header><h2>Atölye denemeleri</h2><p>Kat kat sürülen sırlar, çamur ve pişmiş sonuç</p></header>
       ${deneme}</section>
     <section class="bolum"><header><h2>Seramiksir örnekleri</h2><p>Üretici fotoğrafları · bardak, kase ve 1 kat / 3 kat test konileri</p></header>
       ${ornek.length ? `<div class="izgara ornekler">${ornek.map(o => { const s = bul(o.id); return `<figure class="ornek"><button class="gorsel" data-ac="detay" data-id="${esc(o.id)}" aria-label="${esc(s.kod + " " + s.ad)} ayrıntıları"><img src="${esc(o.src)}" alt="${esc(s.ad)} uygulama örneği" loading="lazy"></button><figcaption><span class="kod">${esc(s.kod)}</span> ${esc(s.ad)}</figcaption></figure>`; }).join("")}</div>`
@@ -372,22 +377,23 @@ function sirSecenekleri(bos) {
 }
 function kombiAc() {
   $("kombiForm").reset(); S.kombiFoto = null; $("kOnizleme").hidden = true; $("kHata").hidden = true; $("kUyari").hidden = true;
-  $("kAlt").innerHTML = sirSecenekleri("Alt sır seç"); $("kUst").innerHTML = sirSecenekleri("Üst sır seç"); $("kOrta").innerHTML = sirSecenekleri("Yok");
+  $("kCamurDigerAlan").hidden = true;
+  $("k1").innerHTML = sirSecenekleri("Sır seç"); $("k2").innerHTML = sirSecenekleri("Boş"); $("k3").innerHTML = sirSecenekleri("Boş");
   $("kombi").showModal();
 }
 function kombiKontrol() {
-  const ss = [$("kAlt").value, $("kOrta").value, $("kUst").value].filter(Boolean).map(bul);
+  const ss = [$("k1").value, $("k2").value, $("k3").value].filter(Boolean).map(bul);
   const d = new Set(ss.map(DERECE).filter(Boolean));
   $("kUyari").hidden = d.size < 2;
   if (!$("kPis").value && d.size === 1) $("kPis").placeholder = d.has("yuksek") ? "ör. 1220 °C" : "ör. 1040 °C";
 }
 async function kombiGonder(e) {
   e.preventDefault();
-  const sirlar = [$("kAlt").value, $("kOrta").value, $("kUst").value].filter(Boolean);
-  const hata = !$("kAlt").value || !$("kUst").value ? "Alt ve üst sırı seç." : new Set(sirlar).size !== sirlar.length ? "Aynı sırı iki kez seçtin." : "";
-  if (hata) { $("kHata").textContent = hata; $("kHata").hidden = false; return; }
+  const sirlar = [$("k1").value, $("k2").value, $("k3").value].filter(Boolean);
+  if (!sirlar.length) { $("kHata").textContent = "En az bir kat sır seç."; $("kHata").hidden = false; return; }
   if (adGerekli()) return;
-  const kombi = { sirlar, pisirim: $("kPis").value.trim(), uygulama: $("kUyg").value.trim(), not: $("kNot").value.trim() };
+  const camur = $("kCamur").value === "diger" ? $("kCamurDiger").value.trim() : $("kCamur").value;
+  const kombi = { sirlar, camur, pisirim: $("kPis").value.trim(), uygulama: $("kUyg").value.trim(), not: $("kNot").value.trim() };
   const b = $("kGonder"); b.disabled = true; b.textContent = "Kaydediliyor…";
   const tamam = await islem(() => Depo.kombiEkle(kombi, S.kombiFoto ? { veri: S.kombiFoto } : null), "Kombinasyon kaydedildi");
   b.disabled = false; b.textContent = "Kaydet";
@@ -461,7 +467,8 @@ $("eFoto").addEventListener("change", async e => {
 });
 $("ekleForm").addEventListener("submit", ekleGonder);
 $("kombiForm").addEventListener("submit", kombiGonder);
-["kAlt", "kOrta", "kUst"].forEach(id => $(id).addEventListener("change", kombiKontrol));
+["k1", "k2", "k3"].forEach(id => $(id).addEventListener("change", kombiKontrol));
+$("kCamur").addEventListener("change", () => { $("kCamurDigerAlan").hidden = $("kCamur").value !== "diger"; if ($("kCamur").value === "diger") $("kCamurDiger").focus(); });
 $("kFoto").addEventListener("change", async e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   try { const url = await fotoKucult(f); S.kombiFoto = url.split(",")[1]; $("kOnizlemeImg").src = url; $("kOnizleme").hidden = false; }

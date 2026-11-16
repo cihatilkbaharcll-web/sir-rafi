@@ -173,7 +173,7 @@ form.form h2 { font-family: var(--f-baslik); font-weight: 600; font-size: 22px; 
 .kolaj { display: grid; grid-template-columns: repeat(var(--n), 1fr); height: 100%; }
 .kolaj img, .kolaj .harf { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; }
 .katlar { list-style: none; margin: 0; padding: 0 11px 8px; display: grid; gap: 6px; }
-.katlar li { display: grid; grid-template-columns: 34px 32px 1fr; gap: 8px; align-items: center; font-size: 13.5px; min-width: 0; }
+.katlar li { display: grid; grid-template-columns: 44px 32px 1fr; gap: 8px; align-items: center; font-size: 13.5px; min-width: 0; }
 .kat { font-family: var(--f-kod); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--soluk); }
 .mini { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; border: 1px solid var(--cizgi); padding: 0; background: var(--cizgi); display: grid; place-items: center; }
 .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
