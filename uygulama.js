@@ -6,12 +6,17 @@ const AYAR = window.AYARLAR || {};
 const SHEETS = (AYAR.SHEETS_URL || "").trim();
 const ETIKET = { var: "Var", az: "Az kaldı", yok: "Bitti" };
 const KISA = { var: "Var", az: "Az", yok: "Bitti" };
-const GRUP_AD = { baz: "Şeffaf baz", artistik: "Artistik", mat: "Mat", yuksek: "Yüksek derece", boya: "Pigment boya" };
+const GRUP_AD = { baz: "Transparan", artistik: "Artistik", mat: "Mat", yuksek: "Yüksek derece", boya: "Pigment boya" };
+// Seramiksir dışındaki markalar ve atölye karışımları: kodu marka adıyla başlar (ör. "OPAL YT-32"), düşük derecede ayrı bölümde durur
+const DIGER = /^(OPAL|REFSAN|DUNCAN|KARISIM)\b/;
+const MARKA = { OPAL: "Opal", REFSAN: "Refsan", DUNCAN: "Duncan", KARISIM: "Atölye karışımı" };
+const grubu = s => s.grup === "artistik" && DIGER.test(s.kod) ? "diger" : s.grup;
 const SEKMELER = [
   { id: "dusuk", ad: "Düşük derece", gruplar: [
-      ["baz", "Şeffaf baz", "Diğer sırların altına ya da üstüne"],
+      ["baz", "Transparan sırlar", "Renksiz ve renkli transparanlar · altına ya da üstüne"],
       ["artistik", "Artistik sırlar", "1020–1060 °C · parlak, efektli"],
-      ["mat", "Mat sırlar", "1020–1060 °C"]] },
+      ["mat", "Mat sırlar", "1020–1060 °C"],
+      ["diger", "Diğer markalar ve karışımlar", "Opal, Refsan, Duncan · atölye karışımları"]] },
   { id: "yuksek", ad: "Yüksek derece", gruplar: [["yuksek", "Yüksek derece sırlar", "1180–1220 °C · stoneware pişirimi"]] },
   { id: "boya", ad: "Boyalar", gruplar: [["boya", "Pigment boyalar", "800–1300 °C · her iki pişirimde de kullanılır"]] },
   { id: "kombi", ad: "Kombinasyonlar" },
@@ -24,7 +29,7 @@ const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&a
 const kimlik = kod => String(kod).toLowerCase().replace(/[^a-z0-9]/g, "");
 const anahtar = e => { const s = String(e || "").toLocaleLowerCase("tr").trim(); return s.startsWith("az") ? "az" : (s.startsWith("bit") || s.startsWith("yok")) ? "yok" : "var"; };
 const zaman = iso => { if (!iso) return ""; const t = new Date(iso); return isNaN(t) ? "" : t.toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
-const tur = s => s.grup === "artistik" ? (s.kod.startsWith("GL") ? "Glimmer" : s.kod.startsWith("AV") ? "Aventurin" : "Artistik") : (GRUP_AD[s.grup] || "Artistik");
+const tur = s => grubu(s) === "diger" ? MARKA[s.kod.match(DIGER)[1]] : s.grup === "artistik" ? (s.kod.startsWith("GL") ? "Glimmer" : s.kod.startsWith("AV") ? "Aventurin" : "Artistik") : (GRUP_AD[s.grup] || "Artistik");
 const oku = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
 const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -150,7 +155,7 @@ function render() {
     `<button data-ac="git" data-s="eksik"><span class="nokta yok"></span><b>${say.yok}</b> bitti</button>` +
     (bagDurum ? `<span class="bag" data-s="${bagDurum[0]}"><i></i>${bagDurum[1]}</span>` : "");
   const adet = id => id === "eksik" ? say.az + say.yok : id === "tablo" ? S.sirlar.length : id === "kombi" ? S.kombiler.length
-    : S.sirlar.filter(s => SEKMELER.find(t => t.id === id).gruplar.some(g => g[0] === s.grup)).length;
+    : S.sirlar.filter(s => SEKMELER.find(t => t.id === id).gruplar.some(g => g[0] === grubu(s))).length;
   $("raylar").innerHTML = SEKMELER.map(t => `<a href="#${t.id}" ${t.id === S.sekme ? 'aria-current="page"' : ""} class="${t.id === "eksik" && say.az + say.yok ? "uyari" : ""}">${t.ad}<span>${adet(t.id)}</span></a>`).join("");
 
   $("serit").innerHTML = S.hata ? `<p class="serit hata">${esc(S.hata)}</p>` : "";
@@ -172,7 +177,7 @@ function render() {
   else {
     const t = SEKMELER.find(x => x.id === S.sekme);
     h = t.gruplar.map(([g, ad, alt]) => {
-      const ls = S.sirlar.filter(s => s.grup === g && uyan(s)).sort(sirala);
+      const ls = S.sirlar.filter(s => grubu(s) === g && uyan(s)).sort(sirala);
       return ls.length ? `<section class="bolum"><header><h2>${ad}</h2><p>${alt}</p></header><div class="izgara">${ls.map(kart).join("")}</div></section>` : "";
     }).join("") || `<p class="bos">Bu süzgeçte gösterilecek sır yok.</p>`;
   }
